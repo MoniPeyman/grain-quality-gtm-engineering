@@ -1,41 +1,81 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Which segment first? A fictional go-to-market case</title>
+<title>Which door do you knock on first?</title>
 <style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;color:#1c2321;background:#fbfbf9}
-h1{font-size:1.6rem;line-height:1.25}h2{font-size:1.15rem;margin-top:2rem}
-.note{border-left:3px solid #2f6f5e;padding:4px 12px;color:#44514d}
-label{display:grid;grid-template-columns:1fr 160px 40px;gap:12px;align-items:center;margin:6px 0}
-input[type=range]{width:100%;accent-color:#2f6f5e}
-.bar{height:8px;background:#2f6f5e;border-radius:4px;margin:2px 0 4px}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #ddd;vertical-align:top}
-@media(max-width:520px){label{grid-template-columns:1fr 100px 32px}}
+:root{--sky:#182743;--sky2:#2c4066;--wall:#0f1a30;--dark:#27385a;--lit:#ffc861;--text:#f3f1ea;--soft:#b4bfd4;--paper:#fff;--ink:#182743}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Avenir Next",Avenir,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(var(--sky),var(--sky2));color:var(--text);padding:40px 0 0}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 12px;letter-spacing:-.025em;max-width:14ch}
+header p{color:var(--soft);max-width:58ch;margin:0 0 20px}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.modes button{background:transparent;color:var(--text);border:1px solid #6b7fa8;border-radius:99px;padding:8px 16px}
+.modes button[aria-pressed=true]{background:var(--lit);border-color:var(--lit);color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid #6ea8ff;outline-offset:2px}
+header #verdict{color:var(--text);font-size:1.3rem;margin:22px 0 8px;min-height:2em}
+#street{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,4vw,44px);align-items:end}
+.bld{background:none;border:0;padding:0;color:var(--text);display:flex;flex-direction:column;align-items:center;text-align:center}
+.score{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tower{width:100%;background:var(--wall);padding:clamp(6px,1.6vw,14px);display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(4px,1vw,9px);border-radius:4px 4px 0 0}
+.win{height:clamp(14px,3vw,26px);background:var(--dark);transition:background .25s,box-shadow .25s}
+.win.on{background:var(--lit);box-shadow:0 0 9px #ffc86188}
+.name{padding:10px 2px 14px;font-weight:600;font-size:clamp(.8rem,2.4vw,1rem);min-height:4em;line-height:1.3}
+.bld[aria-pressed=true] .tower{outline:2px solid var(--text)}
+section{padding:36px 0}h2{font-size:1.35rem;margin:0 0 4px}
+#why{color:#4c5a76;max-width:60ch;margin:0 0 18px}
+.cols{display:grid;grid-template-columns:1fr 1.3fr;gap:22px}
+.acc{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #dde2ec;padding:12px 10px;color:inherit}
+.acc[aria-pressed=true]{background:#fff3d9}.acc small{display:block;color:#5b6883}
+textarea{width:100%;min-height:200px;font:inherit;padding:14px;border:1px solid #c5cddd;border-radius:8px;color:inherit}
+.go{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:10px 18px;margin-top:8px}.go:disabled{opacity:.4;cursor:default}
+#status{margin-left:10px;color:#1f6b45}
+details{border-top:1px solid #dde2ec;padding:16px 0}summary{cursor:pointer;font-weight:600}
+label{display:grid;grid-template-columns:1fr 180px 32px;gap:12px;margin-top:10px;max-width:560px}input{width:100%;accent-color:var(--ink)}
+footer{color:#5b6883;font-size:.85rem;padding:12px 20px 32px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}label{grid-template-columns:1fr 100px 28px}.tower{grid-template-columns:repeat(5,1fr);gap:3px}}
+@media(prefers-reduced-motion:reduce){.win{transition:none}}
 </style></head><body>
-<h1>Which segment should a new energy-monitoring tool approach first?</h1>
-<p class="note">A fictional case. Every company, number and rating is invented. Built with AI assistance.</p>
-<h2>1. Set what matters</h2><div id="weights"></div>
-<h2>2. Segment ranking</h2><div id="ranking" aria-live="polite"></div>
-<h2>3. Accounts and next step</h2><table id="accounts"></table>
-<h2>4. What would change the decision</h2>
-<p>The ratings are assumptions, not evidence. The first test would be interviews in the top two segments, asking who pays for energy, who can approve a trial, and what they do about it today. If co-working operators cannot name a cost they are trying to cut, the ranking should be redone.</p>
-<script type="application/json" id="case">{"note": "Every company, number and rating here is invented.", "criteria": {"pain": "Cost of the problem", "access": "Ease of reaching the decision maker", "speed": "Speed to a pilot", "fit": "Product fit today"}, "weights": {"pain": 35, "access": 20, "speed": 25, "fit": 20}, "segments": [{"name": "Property managers", "ratings": {"pain": 4, "access": 3, "speed": 2, "fit": 4}, "assumption": "They pay or pass on energy costs for many buildings and report them to owners."}, {"name": "Co-working operators", "ratings": {"pain": 4, "access": 5, "speed": 5, "fit": 3}, "assumption": "Energy sits in their own margin and one person can approve a trial."}, {"name": "Corporate occupiers", "ratings": {"pain": 3, "access": 2, "speed": 1, "fit": 3}, "assumption": "Reporting duties matter, but buying goes through several departments."}], "accounts": [{"name": "Fictional Desk Co", "segment": "Co-working operators", "sites": 9, "signal": "Opened two new sites", "signal_strength": 3, "contact_known": true}, {"name": "Example Hub Group", "segment": "Co-working operators", "sites": 4, "signal": "Raised membership prices", "signal_strength": 2, "contact_known": true}, {"name": "Sample Workspaces", "segment": "Co-working operators", "sites": 2, "signal": "None found", "signal_strength": 0, "contact_known": false}, {"name": "Placeholder Estates", "segment": "Property managers", "sites": 30, "signal": "Hiring a sustainability lead", "signal_strength": 3, "contact_known": false}, {"name": "Demo Property Partners", "segment": "Property managers", "sites": 12, "signal": "Published an energy target", "signal_strength": 2, "contact_known": true}]}</script>
+<header><div class="wrap">
+<h1>Which door do you knock on first?</h1>
+<p>You're launching an energy-monitoring tool for offices and can only chase one kind of customer. Pick what matters most and watch the lights. Click a building to see who to contact.</p>
+<div class="modes" id="modes" role="group" aria-label="Strategy"></div>
+<p id="verdict" aria-live="polite"></p>
+<div id="street"></div>
+</div></header>
+<main class="wrap">
+<section><h2 id="segname"></h2><p id="why"></p>
+<div class="cols"><div id="list"></div>
+<div><textarea id="msg" aria-label="Draft message"></textarea><button class="go" id="ok">Mark as reviewed</button><span id="status" role="status"></span></div></div></section>
+<details><summary>Set your own priorities</summary><div id="weights"></div></details>
+<details><summary>What I would check before trusting this</summary><p>The ratings are assumptions. Interviews come first: who pays for energy, who can approve a trial, and what they do about it today.</p></details>
+</main>
+<footer class="wrap">A fictional case: every company, number and rating is invented. Built with AI assistance. Nothing is sent from this page.</footer>
+<script type="application/json" id="case">{"note": "Every company, number and rating here is invented.", "criteria": {"pain": "Cost of the problem", "access": "Ease of reaching the decision maker", "speed": "Speed to a pilot", "fit": "Product fit today"}, "weights": {"pain": 35, "access": 20, "speed": 25, "fit": 20}, "segments": [{"name": "Property managers", "ratings": {"pain": 5, "access": 2, "speed": 2, "fit": 5}, "assumption": "Energy costs across many buildings, reported to owners. The problem is big, but a trial takes months."}, {"name": "Co-working operators", "ratings": {"pain": 3, "access": 5, "speed": 5, "fit": 3}, "assumption": "Energy eats into their own margin and one person can approve a trial. The saving is smaller."}, {"name": "Corporate occupiers", "ratings": {"pain": 3, "access": 2, "speed": 1, "fit": 3}, "assumption": "Reporting duties matter, but buying passes through several departments."}], "accounts": [{"name": "Kettledesk", "segment": "Co-working operators", "sites": 9, "signal": "opened two new sites", "signal_strength": 3, "contact_known": true}, {"name": "Lumenyard Hubs", "segment": "Co-working operators", "sites": 4, "signal": "raised its membership prices", "signal_strength": 2, "contact_known": true}, {"name": "Tinroof Works", "segment": "Co-working operators", "sites": 2, "signal": "has no recent news", "signal_strength": 0, "contact_known": false}, {"name": "Quillmoor Estates", "segment": "Property managers", "sites": 30, "signal": "is hiring a sustainability lead", "signal_strength": 3, "contact_known": false}, {"name": "Bramblegate Property", "segment": "Property managers", "sites": 12, "signal": "published an energy target", "signal_strength": 2, "contact_known": true}, {"name": "Vellum Mutual", "segment": "Corporate occupiers", "sites": 6, "signal": "announced an office consolidation", "signal_strength": 1, "contact_known": false}]}</script>
 <script>
-const C=JSON.parse(document.getElementById('case').textContent),W={...C.weights};
-const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
-function rank(){const box=document.getElementById('ranking');box.replaceChildren();
- const tot=Object.values(W).reduce((a,b)=>a+b,0);
- if(!tot){box.append(el('p','Give at least one criterion some weight.'));return}
- C.segments.map(s=>[s,Object.keys(W).reduce((a,k)=>a+W[k]*(s.ratings[k]-1)/4,0)/tot*100])
- .sort((a,b)=>b[1]-a[1]).forEach(([s,v])=>{const d=el('div');const b=el('div');b.className='bar';b.style.width=v+'%';
- d.append(el('strong',s.name+': '+v.toFixed(1)),b,el('div',s.assumption));d.style.marginBottom='14px';box.append(d)})}
-for(const [k,label] of Object.entries(C.criteria)){const l=el('label'),i=el('input'),o=el('output',W[k]);
- i.type='range';i.min=0;i.max=50;i.step=5;i.value=W[k];i.oninput=()=>{W[k]=+i.value;o.textContent=i.value;rank()};
- l.append(el('span',label),i,o);document.getElementById('weights').append(l)}
-const pr=a=>a.signal_strength*20+Math.min(a.sites,10)*2+(a.contact_known?20:0);
-const step=a=>!a.signal_strength?'Hold: no reason to write yet':!a.contact_known?'Research the right contact':'Draft a message for human review';
-const t=document.getElementById('accounts');
-const row=(cells,tag)=>{const r=el('tr');cells.forEach(c=>r.append(el(tag,c)));t.append(r)};
-row(['Account','Signal','Priority','Next step'],'th');
-[...C.accounts].sort((a,b)=>pr(b)-pr(a)).forEach(a=>row([a.name,a.signal,pr(a),step(a)],'td'));
-rank();
+const C=JSON.parse(document.getElementById('case').textContent),$=i=>document.getElementById(i);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const MODES={'Balanced':C.weights,'Biggest problem':{pain:60,access:10,speed:10,fit:20},'Fastest first pilot':{pain:15,access:35,speed:45,fit:5}};
+let W={...C.weights},picked=null,acct=null;
+const score=s=>{const t=Object.values(W).reduce((a,b)=>a+b,0);return t?Object.keys(W).reduce((a,k)=>a+W[k]*(s.ratings[k]-1)/4,0)/t*100:0};
+const towers=C.segments.map(s=>{const b=el('button',undefined,'bld'),n=el('span','0','score'),t=el('span',undefined,'tower');
+ for(let i=0;i<35;i++)t.append(el('span',undefined,'win'));b.append(n,t,el('span',s.name,'name'));b.onclick=()=>{picked=s;draw()};$('street').append(b);return{s,b,n,t}});
+function draw(){const top=[...C.segments].sort((a,b)=>score(b)-score(a))[0],any=score(top)>0,seg=picked||top;
+ $('verdict').textContent=any?'Knock on '+top.name.toLowerCase()+' first.':'Give at least one priority some weight.';
+ towers.forEach(({s,b,n,t})=>{const v=score(s),lit=Math.round(v/100*35);n.textContent=Math.round(v);b.setAttribute('aria-pressed',s===seg);
+  b.setAttribute('aria-label',s.name+', score '+Math.round(v));[...t.children].forEach((w,i)=>{const up=34-i;w.style.transitionDelay=up*12+'ms';w.classList.toggle('on',up<lit)})});
+ $('segname').textContent=seg.name;$('why').textContent=seg.assumption;
+ const list=C.accounts.filter(a=>a.segment===seg.name).sort((a,b)=>b.signal_strength-a.signal_strength);
+ if(!list.includes(acct))acct=list[0];$('list').replaceChildren();
+ list.forEach(a=>{const b=el('button',a.name,'acc');b.append(el('small',a.sites+' sites, '+a.signal));b.setAttribute('aria-pressed',a===acct);b.onclick=()=>{acct=a;draw()};$('list').append(b)});
+ if($('msg').dataset.for!==acct.name){$('msg').dataset.for=acct.name;$('status').textContent='';const ready=acct.signal_strength&&acct.contact_known;
+  $('msg').value=!acct.signal_strength?'No message yet. Without a reason to write, this one waits.':!acct.contact_known?'Not ready to write. First find who is responsible for energy at '+acct.name+'.':'Hello,\n\nI noticed that '+acct.name+' '+acct.signal+'. A change like that is often a good moment to look at energy costs.\n\nHow do you track energy use across your sites today? I would value 20 minutes to learn how you handle it.';
+  $('ok').disabled=!ready;$('msg').readOnly=!ready}}
+for(const [name,w] of Object.entries(MODES)){const b=el('button',name);b.onclick=()=>{W={...w};picked=null;sync();draw()};$('modes').append(b)}
+function sync(){[...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',JSON.stringify(MODES[b.textContent])===JSON.stringify(W)));
+ document.querySelectorAll('#weights input').forEach(i=>{i.value=W[i.name];i.nextSibling.textContent=W[i.name]})}
+for(const [k,name] of Object.entries(C.criteria)){const l=el('label'),i=el('input'),o=el('output');i.type='range';i.name=k;i.min=0;i.max=60;i.step=5;i.oninput=()=>{W[k]=+i.value;picked=null;sync();draw()};l.append(el('span',name),i,o);$('weights').append(l)}
+$('ok').onclick=()=>$('status').textContent='Reviewed. Nothing was sent.';
+sync();draw();
 </script></body></html>

@@ -20,7 +20,7 @@ Three segments could buy the tool. A small team can only pursue one first.
 
 ## Result on the invented data
 
-Co-working operators rank first. This says nothing about the real market.
+Co-working operators rank first on balanced priorities. Property managers lead if the size of the problem matters most. This says nothing about the real market.
 
 ## Limits
 
