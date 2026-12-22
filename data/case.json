@@ -1,0 +1,17 @@
+{
+  "note": "Every company, number and rating here is invented.",
+  "criteria": {"pain": "Cost of the problem", "access": "Ease of reaching the decision maker", "speed": "Speed to a pilot", "fit": "Product fit today"},
+  "weights": {"pain": 35, "access": 20, "speed": 25, "fit": 20},
+  "segments": [
+    {"name": "Property managers", "ratings": {"pain": 4, "access": 3, "speed": 2, "fit": 4}, "assumption": "They pay or pass on energy costs for many buildings and report them to owners."},
+    {"name": "Co-working operators", "ratings": {"pain": 4, "access": 5, "speed": 5, "fit": 3}, "assumption": "Energy sits in their own margin and one person can approve a trial."},
+    {"name": "Corporate occupiers", "ratings": {"pain": 3, "access": 2, "speed": 1, "fit": 3}, "assumption": "Reporting duties matter, but buying goes through several departments."}
+  ],
+  "accounts": [
+    {"name": "Fictional Desk Co", "segment": "Co-working operators", "sites": 9, "signal": "Opened two new sites", "signal_strength": 3, "contact_known": true},
+    {"name": "Example Hub Group", "segment": "Co-working operators", "sites": 4, "signal": "Raised membership prices", "signal_strength": 2, "contact_known": true},
+    {"name": "Sample Workspaces", "segment": "Co-working operators", "sites": 2, "signal": "None found", "signal_strength": 0, "contact_known": false},
+    {"name": "Placeholder Estates", "segment": "Property managers", "sites": 30, "signal": "Hiring a sustainability lead", "signal_strength": 3, "contact_known": false},
+    {"name": "Demo Property Partners", "segment": "Property managers", "sites": 12, "signal": "Published an energy target", "signal_strength": 2, "contact_known": true}
+  ]
+}

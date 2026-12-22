@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which segment first? A fictional go-to-market case</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;color:#1c2321;background:#fbfbf9}
+h1{font-size:1.6rem;line-height:1.25}h2{font-size:1.15rem;margin-top:2rem}
+.note{border-left:3px solid #2f6f5e;padding:4px 12px;color:#44514d}
+label{display:grid;grid-template-columns:1fr 160px 40px;gap:12px;align-items:center;margin:6px 0}
+input[type=range]{width:100%;accent-color:#2f6f5e}
+.bar{height:8px;background:#2f6f5e;border-radius:4px;margin:2px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid #ddd;vertical-align:top}
+@media(max-width:520px){label{grid-template-columns:1fr 100px 32px}}
+</style></head><body>
+<h1>Which segment should a new energy-monitoring tool approach first?</h1>
+<p class="note">A fictional case. Every company, number and rating is invented. Built with AI assistance.</p>
+<h2>1. Set what matters</h2><div id="weights"></div>
+<h2>2. Segment ranking</h2><div id="ranking" aria-live="polite"></div>
+<h2>3. Accounts and next step</h2><table id="accounts"></table>
+<h2>4. What would change the decision</h2>
+<p>The ratings are assumptions, not evidence. The first test would be interviews in the top two segments, asking who pays for energy, who can approve a trial, and what they do about it today. If co-working operators cannot name a cost they are trying to cut, the ranking should be redone.</p>
+<script type="application/json" id="case">{"note": "Every company, number and rating here is invented.", "criteria": {"pain": "Cost of the problem", "access": "Ease of reaching the decision maker", "speed": "Speed to a pilot", "fit": "Product fit today"}, "weights": {"pain": 35, "access": 20, "speed": 25, "fit": 20}, "segments": [{"name": "Property managers", "ratings": {"pain": 4, "access": 3, "speed": 2, "fit": 4}, "assumption": "They pay or pass on energy costs for many buildings and report them to owners."}, {"name": "Co-working operators", "ratings": {"pain": 4, "access": 5, "speed": 5, "fit": 3}, "assumption": "Energy sits in their own margin and one person can approve a trial."}, {"name": "Corporate occupiers", "ratings": {"pain": 3, "access": 2, "speed": 1, "fit": 3}, "assumption": "Reporting duties matter, but buying goes through several departments."}], "accounts": [{"name": "Fictional Desk Co", "segment": "Co-working operators", "sites": 9, "signal": "Opened two new sites", "signal_strength": 3, "contact_known": true}, {"name": "Example Hub Group", "segment": "Co-working operators", "sites": 4, "signal": "Raised membership prices", "signal_strength": 2, "contact_known": true}, {"name": "Sample Workspaces", "segment": "Co-working operators", "sites": 2, "signal": "None found", "signal_strength": 0, "contact_known": false}, {"name": "Placeholder Estates", "segment": "Property managers", "sites": 30, "signal": "Hiring a sustainability lead", "signal_strength": 3, "contact_known": false}, {"name": "Demo Property Partners", "segment": "Property managers", "sites": 12, "signal": "Published an energy target", "signal_strength": 2, "contact_known": true}]}</script>
+<script>
+const C=JSON.parse(document.getElementById('case').textContent),W={...C.weights};
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+function rank(){const box=document.getElementById('ranking');box.replaceChildren();
+ const tot=Object.values(W).reduce((a,b)=>a+b,0);
+ if(!tot){box.append(el('p','Give at least one criterion some weight.'));return}
+ C.segments.map(s=>[s,Object.keys(W).reduce((a,k)=>a+W[k]*(s.ratings[k]-1)/4,0)/tot*100])
+ .sort((a,b)=>b[1]-a[1]).forEach(([s,v])=>{const d=el('div');const b=el('div');b.className='bar';b.style.width=v+'%';
+ d.append(el('strong',s.name+': '+v.toFixed(1)),b,el('div',s.assumption));d.style.marginBottom='14px';box.append(d)})}
+for(const [k,label] of Object.entries(C.criteria)){const l=el('label'),i=el('input'),o=el('output',W[k]);
+ i.type='range';i.min=0;i.max=50;i.step=5;i.value=W[k];i.oninput=()=>{W[k]=+i.value;o.textContent=i.value;rank()};
+ l.append(el('span',label),i,o);document.getElementById('weights').append(l)}
+const pr=a=>a.signal_strength*20+Math.min(a.sites,10)*2+(a.contact_known?20:0);
+const step=a=>!a.signal_strength?'Hold: no reason to write yet':!a.contact_known?'Research the right contact':'Draft a message for human review';
+const t=document.getElementById('accounts');
+const row=(cells,tag)=>{const r=el('tr');cells.forEach(c=>r.append(el(tag,c)));t.append(r)};
+row(['Account','Signal','Priority','Next step'],'th');
+[...C.accounts].sort((a,b)=>pr(b)-pr(a)).forEach(a=>row([a.name,a.signal,pr(a),step(a)],'td'));
+rank();
+</script></body></html>
